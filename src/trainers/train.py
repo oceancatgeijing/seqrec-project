@@ -470,6 +470,7 @@ class NeuralTrainer:
             "fast_negative_sampling": bool(self.training_config.get("fast_negative_sampling", False)),
             "negative_sampling_mode": self._negative_sampling_mode(),
             "init_from_checkpoint": init_from_checkpoint,
+            "eval_every_epochs": self.evaluation_config.get("eval_every_epochs", 1),
         }
 
         num_workers = int(self.training_config.get("num_workers", 0))
@@ -543,7 +544,13 @@ class NeuralTrainer:
         self.logger.info("Training sampling: %s", train_sampling_stats)
         self.logger.info("Training examples: %d", len(train_dataset))
 
-        for epoch in range(1, int(self.training_config.get("epochs", 50)) + 1):
+        total_epochs = int(self.training_config.get("epochs", 50))
+        eval_every_epochs = int(self.evaluation_config.get("eval_every_epochs", 1))
+        if eval_every_epochs <= 0:
+            raise ValueError("evaluation.eval_every_epochs must be a positive integer.")
+        self.logger.info("Validation frequency: every %d epoch(s)", eval_every_epochs)
+
+        for epoch in range(1, total_epochs + 1):
             epoch_start_time = time.perf_counter()
             train_loss = self._train_one_epoch(
                 model=model,
@@ -559,6 +566,16 @@ class NeuralTrainer:
             )
             train_elapsed = time.perf_counter() - epoch_start_time
             self.logger.info("Epoch %d training finished in %.2fs", epoch, train_elapsed)
+            should_validate = epoch % eval_every_epochs == 0 or epoch == total_epochs
+            if not should_validate:
+                self.logger.info(
+                    "Epoch %d | train_loss=%.6f | validation skipped (eval_every_epochs=%d)",
+                    epoch,
+                    train_loss,
+                    eval_every_epochs,
+                )
+                continue
+
             valid_start_time = time.perf_counter()
             valid_metrics = evaluator.evaluate(valid_data, score_fn, split_name="valid")
             valid_elapsed = time.perf_counter() - valid_start_time
