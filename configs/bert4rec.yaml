@@ -1,0 +1,37 @@
+experiment:
+  name: bert4rec_amazon
+  seed: 42
+  output_dir: results/bert4rec
+
+data:
+  raw_path: data/raw/reviews.jsonl
+  processed_dir: data/processed
+  min_user_interactions: 5
+  min_item_interactions: 5
+  max_seq_len: 50
+
+model:
+  name: bert4rec
+  hidden_size: 64
+  num_heads: 2
+  num_layers: 2
+  dropout: 0.2
+  mask_ratio: 0.2
+  position_embedding: learnable
+
+training:
+  batch_size: 256
+  epochs: 50
+  learning_rate: 0.001
+  weight_decay: 0.0
+  loss_type: ce
+  num_workers: 0
+  device: auto
+  grad_clip: 5.0
+  patience: 10
+  early_stop_metric: NDCG@10
+
+evaluation:
+  topk: [5, 10, 20]
+  num_negative_samples: 99
+  full_ranking: false

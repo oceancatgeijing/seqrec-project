@@ -1,0 +1,25 @@
+experiment:
+  name: toys_main_popularity
+  seed: 42
+  output_dir: results/toys_main_popularity
+
+data:
+  raw_path: data/raw/Toys_and_Games_5.json.gz
+  processed_dir: data/processed_toys
+  min_user_interactions: 5
+  min_item_interactions: 5
+  max_seq_len: 50
+
+model:
+  name: popularity
+
+training:
+  batch_size: 256
+  epochs: 1
+  num_workers: 0
+
+evaluation:
+  topk: [5, 10, 20]
+  num_negative_samples: 99
+  full_ranking: false
+  log_interval: 10000

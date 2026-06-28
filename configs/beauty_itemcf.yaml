@@ -1,0 +1,27 @@
+experiment:
+  name: beauty_debug_itemcf
+  seed: 42
+  output_dir: results/beauty_debug_itemcf
+
+data:
+  raw_path: data/raw/All_Beauty_5.json.gz
+  processed_dir: data/processed_beauty
+  min_user_interactions: 5
+  min_item_interactions: 5
+  max_seq_len: 50
+
+model:
+  name: itemcf
+  similarity: iuf
+  topk_neighbors: 100
+  top_n_recent: 20
+
+training:
+  batch_size: 128
+  epochs: 1
+  num_workers: 0
+
+evaluation:
+  topk: [5, 10, 20]
+  num_negative_samples: 99
+  full_ranking: false

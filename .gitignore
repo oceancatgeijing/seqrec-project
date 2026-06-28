@@ -1,0 +1,35 @@
+# OS / editor
+.DS_Store
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Data artifacts
+data/raw/*
+data/processed/*
+data/processed_beauty/*
+data/processed_toy/*
+data/processed_toys/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Model checkpoints and logs
+checkpoints/
+logs/
+*.log
+
+# Experiment outputs: keep summary tables and aggregation utility only.
+results/*
+!results/aggregate_results.py
+!results/*_summary.csv
+!results/*_summary.md

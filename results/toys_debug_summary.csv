@@ -1,0 +1,1 @@
+model,HR@5,NDCG@5,HR@10,NDCG@10,HR@20,NDCG@20,MRR@10,Coverage@10,AvgPop@10,num_evaluated_users,requested_num_negatives,avg_num_negatives,insufficient_negative_ratio,avg_candidate_size
