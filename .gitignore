@@ -14,6 +14,9 @@ __pycache__/
 venv/
 env/
 
+# Third-party reference code
+external/
+
 # Data artifacts
 data/raw/*
 data/processed/*

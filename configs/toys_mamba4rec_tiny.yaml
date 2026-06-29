@@ -1,0 +1,50 @@
+experiment:
+  name: toys_tiny_mamba4rec
+  seed: 42
+  output_dir: results/toys_tiny_mamba4rec
+
+data:
+  raw_path: data/raw/Toys_and_Games_5.json.gz
+  processed_dir: data/processed_toys
+  min_user_interactions: 5
+  min_item_interactions: 5
+  max_seq_len: 50
+
+model:
+  name: mamba4rec
+  embedding_dim: 64
+  hidden_size: 64
+  num_layers: 1
+  dropout: 0.2
+  d_state: 32
+  d_conv: 4
+  expand: 2
+  scoring: dot
+
+training:
+  batch_size: 256
+  epochs: 3
+  learning_rate: 0.001
+  weight_decay: 0.0
+  loss_type: bpr
+  num_negative_samples: 1
+  negative_sampling_strategy: random
+  max_train_users: 20000
+  max_train_examples: 100000
+  fast_negative_sampling: true
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  device: auto
+  grad_clip: 5.0
+  early_stopping_patience: 2
+  early_stop_metric: NDCG@10
+  checkpoint_dir: checkpoints/toys_tiny/mamba4rec
+
+evaluation:
+  topk: [5, 10, 20]
+  num_negative_samples: 99
+  full_ranking: false
+  max_eval_users: 5000
+  log_interval: 1000
+  eval_every_epochs: 1

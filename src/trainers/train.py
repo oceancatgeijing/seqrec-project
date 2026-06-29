@@ -17,6 +17,7 @@ from src.losses.bpr import BPRLoss
 from src.losses.ce import CrossEntropyLoss
 from src.models.bert4rec import BERT4Rec
 from src.models.gru4rec import GRU4Rec
+from src.models.mamba4rec import Mamba4Rec
 from src.models.sasrec import SASRec
 from src.utils.logger import get_logger
 from src.utils.seed import set_seed
@@ -321,7 +322,7 @@ def sample_from_available(
     return rng.choices(available, weights=weights, k=num_negatives)
 
 
-def build_model(config: dict[str, Any], num_items: int, max_seq_len: int) -> GRU4Rec | SASRec | BERT4Rec:
+def build_model(config: dict[str, Any], num_items: int, max_seq_len: int) -> GRU4Rec | SASRec | BERT4Rec | Mamba4Rec:
     model_config = config["model"]
     model_name = model_config["name"]
     if model_name == "gru4rec":
@@ -354,8 +355,20 @@ def build_model(config: dict[str, Any], num_items: int, max_seq_len: int) -> GRU
             max_seq_len=max_seq_len,
             position_embedding_type=model_config.get("position_embedding", "learnable"),
         )
+    if model_name == "mamba4rec":
+        return Mamba4Rec(
+            num_items=num_items,
+            hidden_size=int(model_config.get("hidden_size", model_config.get("embedding_dim", 64))),
+            num_layers=int(model_config.get("num_layers", 1)),
+            dropout=float(model_config.get("dropout", model_config.get("dropout_prob", 0.2))),
+            d_state=int(model_config.get("d_state", 32)),
+            d_conv=int(model_config.get("d_conv", 4)),
+            expand=int(model_config.get("expand", 2)),
+            max_seq_len=max_seq_len,
+            scoring=model_config.get("scoring", "dot"),
+        )
 
-    raise ValueError(f"src.trainers.train currently supports gru4rec, sasrec, and bert4rec, got: {model_name}")
+    raise ValueError(f"src.trainers.train currently supports gru4rec, sasrec, bert4rec, and mamba4rec, got: {model_name}")
 
 
 class NeuralTrainer:
@@ -450,7 +463,7 @@ class NeuralTrainer:
         model_name = self.config["model"]["name"]
         if model_name == "bert4rec":
             train_dataset = MaskedItemTrainingDataset(train_data, max_seq_len=max_seq_len)
-        elif model_name == "sasrec":
+        elif model_name in {"sasrec", "mamba4rec"}:
             train_dataset = SequenceTrainingDataset(train_data, max_seq_len=max_seq_len)
         else:
             train_dataset = NextItemTrainingDataset(train_data, max_seq_len=max_seq_len)
@@ -649,7 +662,7 @@ class NeuralTrainer:
 
     def _train_one_epoch(
         self,
-        model: GRU4Rec | SASRec | BERT4Rec,
+        model: GRU4Rec | SASRec | BERT4Rec | Mamba4Rec,
         train_loader: DataLoader,
         optimizer: torch.optim.Optimizer,
         loss_type: str,
@@ -730,7 +743,7 @@ class NeuralTrainer:
 
     def _compute_sequence_loss(
         self,
-        model: GRU4Rec | SASRec,
+        model: GRU4Rec | SASRec | Mamba4Rec,
         item_seq: torch.Tensor,
         target_seq: torch.Tensor,
         positive_sets: list[set[int]],

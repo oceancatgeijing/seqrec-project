@@ -292,6 +292,10 @@ cat data/processed/dataset_stats.json
 
 双向 Transformer 序列推荐模型。使用特殊 `[MASK]` item id 和 masked item prediction 训练任务，不使用 causal mask。训练时随机 mask 序列中的 item，并预测原始 item；评估时采用 append final `[MASK]` 协议，即在用户历史序列末尾添加 `[MASK]` 来预测下一个 item。
 
+### Mamba4Rec
+
+基于 Selective State Space Model 的序列推荐模型，参考官方 [Mamba4Rec](https://github.com/chengkai-liu/Mamba4Rec) 实现，将 item embedding、Mamba block、残差 LayerNorm 和 FFN 结构适配到本项目统一训练与评估框架。Mamba4Rec 需要额外 CUDA 扩展依赖，建议在 GPU 服务器上安装 `requirements-mamba.txt` 后运行。
+
 ## 训练与评估命令
 
 传统 baseline：
@@ -402,6 +406,14 @@ bash scripts/run_toys_baselines.sh
 bash scripts/run_toys_main_models.sh
 ```
 
+运行 Mamba4Rec：
+
+```bash
+pip install -r requirements-mamba.txt
+bash scripts/run_toys_tiny_mamba4rec.sh
+bash scripts/run_toys_main_mamba4rec.sh
+```
+
 一键运行完整主实验：
 
 ```bash
@@ -416,12 +428,14 @@ configs/toys_itemcf_main.yaml
 configs/toys_gru4rec_main.yaml
 configs/toys_sasrec_main.yaml
 configs/toys_bert4rec_main.yaml
+configs/toys_mamba4rec_main.yaml
 ```
 
 结果汇总：
 
 ```bash
 python scripts/collect_toys_main_results.py
+python scripts/collect_toys_final_results.py
 ```
 
 输出位置：
@@ -433,8 +447,11 @@ results/toys_main_itemcf/metrics.json
 results/toys_main_gru4rec/metrics.json
 results/toys_main_sasrec/metrics.json
 results/toys_main_bert4rec/metrics.json
+results/toys_main_mamba4rec/metrics.json
 results/toys_main_summary.csv
 results/toys_main_summary.md
+results/toys_final_summary.csv
+results/toys_final_summary.md
 checkpoints/toys_main/
 ```
 

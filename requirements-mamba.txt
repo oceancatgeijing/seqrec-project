@@ -1,0 +1,4 @@
+# Optional dependencies for Mamba4Rec. Install these on a CUDA-enabled Linux
+# environment after installing the project base requirements.
+causal-conv1d>=1.2.0
+mamba-ssm>=1.1.4
