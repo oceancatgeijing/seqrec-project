@@ -9,6 +9,7 @@ MODELS = [
     ("GRU4Rec", Path("results/toys_tiny_gru4rec/metrics.json")),
     ("SASRec", Path("results/toys_tiny_sasrec/metrics.json")),
     ("BERT4Rec", Path("results/toys_tiny_bert4rec/metrics.json")),
+    ("Mamba4Rec", Path("results/toys_tiny_mamba4rec/metrics.json")),
 ]
 METRIC_COLUMNS = [
     "HR@5",
