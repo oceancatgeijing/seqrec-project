@@ -31,9 +31,10 @@ rsync -az \
   --exclude "__pycache__/" \
   --exclude ".git/" \
   --exclude ".DS_Store" \
+  --exclude "external/" \
   --exclude "*.pyc" \
   --exclude "*.swp" \
-  src configs scripts README.md requirements.txt \
+  src configs scripts README.md requirements.txt requirements-mamba.txt \
   "${SSH_TARGET}:${REMOTE_DIR}/"
 
 if [ -f results/aggregate_results.py ]; then
